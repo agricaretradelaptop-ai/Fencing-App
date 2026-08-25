@@ -1,0 +1,19 @@
+workflows:
+  android-debug:
+    name: Agri Smart Fencing V5 APK
+
+    max_build_duration: 60
+
+    scripts:
+      - name: Set Android SDK location
+        script: |
+          echo "sdk.dir=$ANDROID_SDK_ROOT" > "$CM_BUILD_DIR/Agri-CareTrade-Smart-Fencing-V5-Android/AgriSmartFencingV5/local.properties"
+
+      - name: Build Android APK
+        script: |
+          cd "$CM_BUILD_DIR/Agri-CareTrade-Smart-Fencing-V5-Android/AgriSmartFencingV5"
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+    artifacts:
+      - Agri-CareTrade-Smart-Fencing-V5-Android/AgriSmartFencingV5/app/build/outputs/**/*.apk
