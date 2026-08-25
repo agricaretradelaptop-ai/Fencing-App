@@ -49,14 +49,14 @@ public class MainActivity extends Activity {
  }
  private String readStream(InputStream in)throws Exception{if(in==null)return "";try(BufferedReader br=new BufferedReader(new InputStreamReader(in,StandardCharsets.UTF_8))){StringBuilder sb=new StringBuilder();String line;while((line=br.readLine())!=null)sb.append(line);return sb.toString();}}
  private void jsCallback(String fn,String payload,String mode){runOnUiThread(()->webView.evaluateJavascript("window."+fn+"("+JSONObject.quote(payload)+","+JSONObject.quote(mode==null?"":mode)+");",null));}
- private void performHealthCheck(){String base=apiBase();if(base.isEmpty()){jsCallback("onSageHealth","{\"ok\":false,\"message\":\"No Sage bridge URL configured\"}","");return;}try{HttpURLConnection c=openJson(base+"/health","GET");int status=c.getResponseCode();String body=readStream(status>=200&&status<300?c.getInputStream():c.getErrorStream());if(body.isEmpty())body="{\"ok\":"+(status>=200&&status<300)+"}";jsCallback("onSageHealth",body,"");}catch(Exception e){jsCallback("onSageHealth",new JSONObject().put("ok",false).put("message",e.getMessage()).toString(),"");}}
- private void performSageSync(String codesJson,String mode){String base=apiBase();if(base.isEmpty()){jsCallback("onSageSync",new JSONObject().put("ok",false).put("message","No Sage bridge URL configured").toString(),mode);return;}try{
+ private void private void performHealthCheck(){String base=apiBase();if(base.isEmpty()){jsCallback("onSageHealth","{\"ok\":false,\"message\":\"No Sage bridge URL configured\"}","");return;}try{HttpURLConnection c=openJson(base+"/health","GET");int status=c.getResponseCode();String body=readStream(status>=200&&status<300?c.getInputStream():c.getErrorStream());if(body.isEmpty())body="{\"ok\":"+(status>=200&&status<300)+"}";jsCallback("onSageHealth",body,"");}catch(Exception e){jsCallback("onSageHealth","{\"ok\":false,\"message\":\"Sage health check failed\"}","");}}
+private void performSageSync(String codesJson,String mode){String base=apiBase();if(base.isEmpty()){jsCallback("onSageSync","{\"ok\":false,\"message\":\"No Sage bridge URL configured\"}",mode);return;}try{
    JSONArray codes=new JSONArray(codesJson);JSONObject req=new JSONObject().put("codes",codes);
    HttpURLConnection c=openJson(base+"/api/sage/stock-batch","POST");c.setDoOutput(true);try(OutputStream os=c.getOutputStream()){os.write(req.toString().getBytes(StandardCharsets.UTF_8));}
    int status=c.getResponseCode();String body=readStream(status>=200&&status<300?c.getInputStream():c.getErrorStream());
    if(body.isEmpty())body=new JSONObject().put("ok",false).put("message","Empty response from Sage bridge").toString();
    jsCallback("onSageSync",body,mode);
-  }catch(Exception e){jsCallback("onSageSync",new JSONObject().put("ok",false).put("message",e.getMessage()).toString(),mode);}
+  }catch(Exception e){jsCallback("onSageSync","{\"ok\":false,\"message\":\"Sage sync failed\"}",mode);}
  }
 
  private Paint paint(float size,boolean bold,int color){Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);p.setTextSize(size);p.setColor(color);p.setTypeface(bold?Typeface.create(Typeface.DEFAULT,Typeface.BOLD):Typeface.DEFAULT);return p;}
